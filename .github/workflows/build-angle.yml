@@ -1,0 +1,51 @@
+
+name: Build ANGLE Android ARM64
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+
+    steps:
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y git python3 curl lsb-release
+
+      - name: Download depot_tools
+        run: |
+          git clone https://chromium.googlesource.com/chromium/tools/depot_tools.git
+          echo "$GITHUB_WORKSPACE/depot_tools" >> $GITHUB_PATH
+
+      - name: Download ANGLE
+        run: |
+          mkdir angle
+          cd angle
+          fetch angle
+          python3 -c "p='.gclient';s=open(p).read();s=s.replace('solutions = [','target_os = [\"android\"]\nsolutions = [',1);open(p,'w').write(s)"
+          gclient sync
+
+      - name: Install Linux dependencies
+        run: |
+          cd angle/src
+          ./build/install-build-deps.sh
+
+      - name: Configure ARM64
+        run: |
+          cd angle/src
+          gn gen out/Android --args='target_os="android" target_cpu="arm64" arm_control_flow_integrity="none" use_thin_lto=true thin_lto_enable_optimizations=true angle_enable_vulkan=true is_component_build=false is_debug=false'
+
+      - name: Compile ANGLE APK
+        run: |
+          cd angle/src
+          autoninja -C out/Android angle_apks
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANGLE-Moto-G31-ARM64
+          path: angle/src/out/Android/apks/AngleLibraries.apk
+          
