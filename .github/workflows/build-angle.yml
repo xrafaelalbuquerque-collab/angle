@@ -1,4 +1,3 @@
-
 name: Build ANGLE Android ARM64
 
 on:
@@ -48,4 +47,3 @@ jobs:
         with:
           name: ANGLE-Moto-G31-ARM64
           path: angle/src/out/Android/apks/AngleLibraries.apk
-          
