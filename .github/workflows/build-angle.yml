@@ -27,11 +27,7 @@ jobs:
           python3 -c "p='.gclient';s=open(p).read();s=s.replace('solutions = [','target_os = [\"android\"]\nsolutions = [',1);open(p,'w').write(s)"
           gclient sync
 
-      - name: Install Linux dependencies
-        run: |
-          cd angle/src
-          ./build/install-build-deps.sh
-
+      
       - name: Configure ARM64
         run: |
           cd angle/src
